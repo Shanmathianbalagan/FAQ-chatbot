@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FAQ Intelligent Assistant</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      /* Colors */
+      --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #eef2f6 100%);
+      --primary: #4361ee;
+      --primary-hover: #3a56d4;
+      --secondary: #3f3d56;
+      --accent: #f72585;
+      /* For highlights */
+
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.5);
+      --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: 'Outfit', sans-serif;
+      margin: 0;
+    }
+
+    /* Main Layout */
+    .app-container {
+      width: 1200px;
+      max-width: 95vw;
+      height: 85vh;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sidebar (Left) */
+    .sidebar {
+      width: 320px;
+      background: rgba(255, 255, 255, 0.4);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+    }
+
+    .logo-area {
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--secondary);
+      letter-spacing: -0.5px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.4rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: #fff;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .faq-list-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    #faqList {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    /* Custom scrollbar */
+    #faqList::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #faqList::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    #faqList::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .faq-item {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      padding: 0.8rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .faq-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.08);
+    }
+
+    .faq-item.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Chat Area (Right) */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .chat-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .header-title h2 {
+      font-size: 1.1rem;
+      color: var(--secondary);
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .controls label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .controls select {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* Messages */
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .message {
+      display: flex;
+      gap: 1rem;
+      max-width: 80%;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .message.user {
+      margin-left: auto;
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .avatar.bot {
+      background: linear-gradient(135deg, #4361ee, #4cc9f0);
+      color: #fff;
+    }
+
+    .avatar.user {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .bubble {
+      padding: 1rem 1.25rem;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      position: relative;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    }
+
+    .message.bot .bubble {
+      background: #fff;
+      border-top-left-radius: 2px;
+      color: var(--text-main);
+    }
+
+    .message.user .bubble {
+      background: var(--primary);
+      color: #fff;
+      border-top-right-radius: 2px;
+    }
+
+    /* Ranked Results Style */
+    .result-card {
+      margin-top: 0.8rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 0.8rem;
+      border-radius: 12px;
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eef2ff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 0.4rem;
+    }
+
+    .result-score {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      float: right;
+    }
+
+    /* Input Area */
+    .input-area {
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--border-color);
+      background: #fff;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 0.8rem;
+      position: relative;
+    }
+
+    #question {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      padding-right: 3.5rem;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    #question:focus {
+      background: #fff;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    #askBtn {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: 44px;
+      border: none;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    #askBtn:hover {
+      transform: scale(1.05);
+      background: var(--primary-hover);
+    }
+
+    #askBtn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .app-container {
+        flex-direction: column;
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: 250px;
+        flex-shrink: 0;
+        padding: 1rem;
+      }
+
+      .logo-area {
+        margin-bottom: 1rem;
+      }
+
+      .chat-area {
+        height: 100%;
+      }
+
+      .chat-header,
+      .input-area {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo-area">
+        <div class="logo-icon">AI</div>
+        <div class="logo-text">FAQ Assistant</div>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="faqSearch" placeholder="Search knowledge base...">
+      </div>
+
+      <div class="faq-list-label">Suggested Questions</div>
+      <div id="faqList">
+        <div style="font-size:0.9rem; color:var(--text-muted); text-align:center; padding-top:2rem;">
+          Loading questions...
+        </div>
+      </div>
+    </aside>
+
+    <!-- Chat Area -->
+    <main class="chat-area">
+      <header class="chat-header">
+        <div class="header-title">
+          <h2>Support Chat</h2>
+          <p>Ask me anything about the college policies</p>
+        </div>
+        <div class="controls">
+          <label for="topK">Depth:</label>
+          <select id="topK">
+            <option value="1">Precise (1)</option>
+            <option value="3" selected>Balanced (3)</option>
+            <option value="5">Broad (5)</option>
+          </select>
+        </div>
+      </header>
+
+      <div id="messages">
+        <!-- Welcome Message -->
+        <div class="message bot">
+          <div class="avatar bot">🤖</div>
+          <div class="bubble">
+            Hello! I'm your AI assistant. Select a topic from the left or type your own question below.
+          </div>
+        </div>
+      </div>
+
+      <footer class="input-area">
+        <div class="input-wrapper">
+          <input type="text" id="question" placeholder="Type your question here..." autocomplete="off" />
+          <button id="askBtn" title="Send Question">
+            <svg viewBox="0 0 24 24">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const messagesContainer = document.getElementById('messages');
+    const faqListContainer = document.getElementById('faqList');
+    const questionInput = document.getElementById('question');
+
+    let _faqItems = [];
+
+    // --- Helper: Add Message to Chat ---
+    function addMessage(text, type, isHtml = false) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${type}`;
+
+      const avatar = document.createElement('div');
+      avatar.className = `avatar ${type}`;
+      avatar.textContent = type === 'bot' ? '🤖' : '👤';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      if (isHtml) bubble.innerHTML = text;
+      else bubble.textContent = text;
+
+      msgDiv.appendChild(avatar);
+      msgDiv.appendChild(bubble);
+      messagesContainer.appendChild(msgDiv);
+
+      // Scroll to bottom
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      return bubble; // Return for loading updates
+    }
+
+    // --- Core: Ask Question ---
+    async function askQuestion(q) {
+      if (!q || !q.trim()) return;
+
+      // Add User Message
+      questionInput.value = '';
+      addMessage(q, 'user');
+
+      // Add Loading State
+      const loadingBubble = addMessage('<span style="animation: pulse 1s infinite">Thinking...</span>', 'bot', true);
+
+      try {
+        const topK = parseInt(document.getElementById('topK').value || '1', 10);
+        const resp = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q, top_k: topK })
+        });
+        const data = await resp.json();
+
+        // Remove Loading Msg
+        loadingBubble.parentElement.remove();
+
+        if (!data.found) {
+          addMessage(data.answer, 'bot');
+          return;
+        }
+
+        // Build content
+        // If only 1 result or topK=1, just show the text.
+        // If multiple, show styled cards.
+        const rows = data.results || [];
+        if (rows.length <= 1) {
+          addMessage(rows[0].answer, 'bot');
+        } else {
+          let html = `<div>Here are the top matches:</div>`;
+          rows.forEach((r, i) => {
+            html += `
+                <div class="result-card">
+                  <span class="result-badge">#${i + 1} Match</span>
+                  <span class="result-score">${(r.score * 100).toFixed(0)}% Match</span>
+                  <div style="margin-top:0.4rem; color:#444;">${r.answer}</div>
+                </div>
+              `;
+          });
+          addMessage(html, 'bot', true);
+        }
+
+      } catch (err) {
+        loadingBubble.innerHTML = '⚠️ Connection Error. Ensure backend is running.';
+      }
+    }
+
+    // --- Events ---
+    document.getElementById('askBtn').addEventListener('click', () => {
+      askQuestion(questionInput.value);
+    });
+    questionInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') askQuestion(questionInput.value);
+    });
+
+    // --- Sidebar Logic ---
+    async function loadFaqList() {
+      try {
+        const resp = await fetch('/faqs');
+        const data = await resp.json();
+        _faqItems = data.questions || [];
+        renderFaqList(_faqItems);
+      } catch (err) {
+        faqListContainer.innerHTML = '<div style="padding:1rem;color:red;text-align:center">Failed to load FAQs</div>';
+      }
+    }
+
+    function renderFaqList(items) {
+      faqListContainer.innerHTML = '';
+      if (items.length === 0) {
+        faqListContainer.innerHTML = '<div style="padding:1rem; text-align:center; color:#888">No matching questions</div>';
+        return;
+      }
+      items.forEach(q => {
+        const div = document.createElement('div');
+        div.className = 'faq-item';
+        div.textContent = q;
+        div.onclick = () => {
+          // Highlight active
+          document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+          div.classList.add('active');
+          askQuestion(q);
+          // On mobile, maybe close sidebar? (Optional)
+        };
+        faqListContainer.appendChild(div);
+      });
+    }
+
+    // Filter
+    document.getElementById('faqSearch').addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase().trim();
+      if (!term) return renderFaqList(_faqItems);
+      const filtered = _faqItems.filter(q => q.toLowerCase().includes(term));
+      renderFaqList(filtered);
+    });
+
+    // Init
+    loadFaqList();
+  </script>
+</body>
+
+</html>
